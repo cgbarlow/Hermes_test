@@ -39,6 +39,68 @@ hermes-test run --scenario basic
 
 For more advanced configurations, refer to the scenario files inside the `scenarios/` directory.
 
+## Hermes Integration with Claude Code
+
+This project demonstrates standard Hermes integration patterns with Claude Code:
+
+### Standard Integration Methods
+
+#### Method 1: Print Mode (Recommended for Automation)
+```bash
+claude -p "Your task here" --max-turns 10 --allowedTools "Read,Edit,Bash"
+```
+- Non-interactive execution
+- Exits when task completes
+- Perfect for CI/CD pipelines
+- Structured JSON output
+
+#### Method 2: Interactive PTY via tmux
+```bash
+# Start tmux session
+tmux new-session -d -s claude-work -x 140 -y 40
+
+# Launch Claude Code
+tmux send-keys -t claude-work 'cd /path/to/project && claude' Enter
+
+# Send task
+tmux send-keys -t claude-work 'Refactor the auth module' Enter
+
+# Monitor progress
+tmux capture-pane -t claude-work -p -S -50
+```
+- Full conversational REPL
+- Use slash commands (`/review`, `/plan`, etc.)
+- Real-time interaction
+
+### Prerequisites
+
+**Installation:**
+```bash
+npm install -g @anthropic-ai/claude-code
+```
+
+**Authentication:**
+```bash
+claude auth login  # Browser OAuth
+# OR
+claude auth login --console  # API key billing
+```
+
+### Usage Examples
+
+```bash
+# Create a new file
+claude -p "Create a basic Python structure with main.py" --max-turns 2 --allowedTools "Write"
+
+# Run tests
+claude -p "Execute the test suite and report results" --max-turns 5 --allowedTools "Bash,Read"
+
+# Code review
+claude -p "Review all Python files for security issues" --max-turns 3 --allowedTools "Read,Bash"
+```
+
+For more details, see the [claude-code skill documentation](https://hermes-agent.nousresearch.com/docs/skills/claude-code).
+
 ## Project Structure
 
 ```
